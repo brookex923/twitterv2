@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import { useAuth } from "@/contexts/auth-context";
+import { useEffect, useState } from "react";
+import { supabase } from "@/lib/supabase";
 
 interface Post {
   id: string;
@@ -13,164 +16,6 @@ interface Post {
   timestamp: string;
   isVerified?: boolean;
 }
-
-const dummyPosts: Post[] = [
-  {
-    id: "1",
-    author: {
-      name: "Sarah Chen",
-      handle: "sarahchen",
-      avatar: "https://i.pravatar.cc/150?img=1"
-    },
-    content: "Just deployed my first Next.js app! The developer experience is incredible. Can't wait to build more with this stack. 🚀 #NextJS #WebDev",
-    timestamp: "2h ago",
-    isVerified: true
-  },
-  {
-    id: "2",
-    author: {
-      name: "Alex Rodriguez",
-      handle: "alexdev",
-      avatar: "https://i.pravatar.cc/150?img=2"
-    },
-    content: "Working on a new social media platform. The UI/UX challenges are fascinating - balancing simplicity with functionality is harder than it looks! 💭",
-    timestamp: "4h ago"
-  },
-  {
-    id: "3",
-    author: {
-      name: "Emma Thompson",
-      handle: "emma_tech",
-      avatar: "https://i.pravatar.cc/150?img=3"
-    },
-    content: "TypeScript + Tailwind CSS is such a powerful combination. The type safety combined with rapid prototyping makes development so much more enjoyable! ✨",
-    timestamp: "6h ago",
-    isVerified: true
-  },
-  {
-    id: "4",
-    author: {
-      name: "Marcus Johnson",
-      handle: "marcusj",
-      avatar: "https://i.pravatar.cc/150?img=4"
-    },
-    content: "Just finished reading 'Atomic Habits'. The concept of 1% improvements daily is mind-blowing. Applying this to my coding practice now! 📚 #Productivity",
-    timestamp: "8h ago"
-  },
-  {
-    id: "5",
-    author: {
-      name: "Zoe Williams",
-      handle: "zoewill",
-      avatar: "https://i.pravatar.cc/150?img=5"
-    },
-    content: "Coffee + coding = perfect Saturday morning. Working on some new React components and loving how Shadcn UI makes everything look polished! ☕️ #React #ShadcnUI",
-    timestamp: "1d ago"
-  },
-  {
-    id: "6",
-    author: {
-      name: "David Kim",
-      handle: "davidkim",
-      avatar: "https://i.pravatar.cc/150?img=6"
-    },
-    content: "Finally got my CI/CD pipeline working! The feeling when tests pass and deployment succeeds is unmatched. DevOps is truly an art form! 🚀 #DevOps #CI_CD",
-    timestamp: "1d ago",
-    isVerified: true
-  },
-  {
-    id: "7",
-    author: {
-      name: "Lisa Park",
-      handle: "lisapark",
-      avatar: "https://i.pravatar.cc/150?img=7"
-    },
-    content: "Started learning Rust today. The ownership system is mind-bending but fascinating. Low-level programming is a whole different world! 🦀 #Rust #Programming",
-    timestamp: "2d ago"
-  },
-  {
-    id: "8",
-    author: {
-      name: "James Wilson",
-      handle: "jamesw",
-      avatar: "https://i.pravatar.cc/150?img=8"
-    },
-    content: "Just completed a 48-hour hackathon! Sleep-deprived but proud of what we built. The energy and creativity in these events is incredible! 💻 #Hackathon #Innovation",
-    timestamp: "2d ago"
-  },
-  {
-    id: "9",
-    author: {
-      name: "Maria Garcia",
-      handle: "mariag",
-      avatar: "https://i.pravatar.cc/150?img=9"
-    },
-    content: "GraphQL vs REST API debate is heating up in our team. Both have their merits, but I'm leaning towards GraphQL for its flexibility! 🔍 #GraphQL #API #WebDev",
-    timestamp: "3d ago",
-    isVerified: true
-  },
-  {
-    id: "10",
-    author: {
-      name: "Tom Anderson",
-      handle: "tomanderson",
-      avatar: "https://i.pravatar.cc/150?img=10"
-    },
-    content: "Microservices architecture is like playing with LEGO blocks - small, focused, and when done right, incredibly powerful! 🧱 #Microservices #Architecture",
-    timestamp: "3d ago"
-  },
-  {
-    id: "11",
-    author: {
-      name: "Nina Patel",
-      handle: "ninapatel",
-      avatar: "https://i.pravatar.cc/150?img=11"
-    },
-    content: "Just discovered the power of CSS Grid! Layouts that used to take hours now take minutes. CSS has evolved so much! 🎨 #CSS #Grid #WebDesign",
-    timestamp: "4d ago"
-  },
-  {
-    id: "12",
-    author: {
-      name: "Carlos Mendez",
-      handle: "carlosm",
-      avatar: "https://i.pravatar.cc/150?img=12"
-    },
-    content: "Docker containers are like shipping containers for code - standardized, portable, and they just work everywhere! 🐳 #Docker #DevOps #Containers",
-    timestamp: "4d ago"
-  },
-  {
-    id: "13",
-    author: {
-      name: "Rachel Green",
-      handle: "rachelg",
-      avatar: "https://i.pravatar.cc/150?img=13"
-    },
-    content: "Pair programming session today was amazing! Two minds are definitely better than one. The code quality and knowledge sharing is incredible! 👥 #PairProgramming #Collaboration",
-    timestamp: "5d ago",
-    isVerified: true
-  },
-  {
-    id: "14",
-    author: {
-      name: "Kevin Zhang",
-      handle: "kevinz",
-      avatar: "https://i.pravatar.cc/150?img=14"
-    },
-    content: "Just implemented dark mode in our app! The user feedback has been overwhelmingly positive. Dark themes are here to stay! 🌙 #DarkMode #UX #Accessibility",
-    timestamp: "5d ago"
-  },
-  {
-    id: "15",
-    author: {
-      name: "Amanda Foster",
-      handle: "amandaf",
-      avatar: "https://i.pravatar.cc/150?img=15"
-    },
-    content: "Test-driven development has completely changed how I write code. Writing tests first forces you to think about the design upfront! 🧪 #TDD #Testing #BestPractices",
-    timestamp: "6d ago"
-  }
-];
 
 function PostCard({ post }: { post: Post }) {
   return (
@@ -215,7 +60,7 @@ function PostCard({ post }: { post: Post }) {
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                 </svg>
-                <span className="text-sm">Reply</span>
+                <span className="text-sm">Comment</span>
               </button>
               
               <button className="flex items-center space-x-2 hover:text-green-500 transition-colors">
@@ -223,13 +68,6 @@ function PostCard({ post }: { post: Post }) {
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                 </svg>
                 <span className="text-sm">Repost</span>
-              </button>
-              
-              <button className="flex items-center space-x-2 hover:text-red-500 transition-colors">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-                </svg>
-                <span className="text-sm">Like</span>
               </button>
               
               <button className="flex items-center space-x-2 hover:text-blue-500 transition-colors">
@@ -247,9 +85,44 @@ function PostCard({ post }: { post: Post }) {
 }
 
 export default function Home() {
-  // Mock authentication state - in a real app this would come from your auth system
-  const isAuthenticated = false; // Change this to false to see the sign-in button
-  const username = "JohnDoe";
+  const { user, signOut } = useAuth();
+  const isAuthenticated = !!user;
+  const username = user?.user_metadata?.username || user?.email || "User";
+
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchPosts() {
+      setLoading(true);
+      // Fetch posts from Supabase
+      const { data, error } = await supabase
+        .from("posts")
+        .select("id, content, created_at, is_verified, avatar_url, user_id")
+        .order("created_at", { ascending: false });
+      console.log("Supabase posts data:", data, error); // Debug log
+      if (error) {
+        setPosts([]);
+        setLoading(false);
+        return;
+      }
+      // Map Supabase data to Post interface (fallbacks for author)
+      const mapped = (data || []).map((row: any) => ({
+        id: String(row.id),
+        author: {
+          name: row.user_id || "Unknown",
+          handle: row.user_id ? row.user_id.slice(0, 8) : "user",
+          avatar: row.avatar_url,
+        },
+        content: row.content,
+        timestamp: new Date(row.created_at).toLocaleString(),
+        isVerified: row.is_verified,
+      }));
+      setPosts(mapped);
+      setLoading(false);
+    }
+    fetchPosts();
+  }, []);
 
   return (
     <div className="min-h-screen bg-white dark:bg-gray-950">
@@ -261,15 +134,31 @@ export default function Home() {
               Home
             </h1>
             <div className="flex items-center space-x-3">
+              {isAuthenticated && (
+                <Link 
+                  href="/demo"
+                  className="text-blue-600 hover:text-blue-700 font-medium text-sm"
+                >
+                  Demo
+                </Link>
+              )}
               <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
                 <svg className="w-5 h-5 text-gray-600 dark:text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z" />
                 </svg>
               </button>
               {isAuthenticated ? (
-                <span className="text-gray-900 dark:text-white font-medium">
-                  Hello, {username}!
-                </span>
+                <div className="flex items-center space-x-3">
+                  <span className="text-gray-900 dark:text-white font-medium">
+                    Hello, {username}!
+                  </span>
+                  <button 
+                    onClick={signOut}
+                    className="bg-gray-500 hover:bg-gray-600 text-white font-semibold px-4 py-2 rounded-full transition-colors"
+                  >
+                    Sign Out
+                  </button>
+                </div>
               ) : (
                 <Link 
                   href="/auth"
@@ -285,16 +174,19 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="max-w-2xl mx-auto">
-        {/* Create Post Section */}
+        {/* Create Post Section - Only for authenticated users */}
+        {isAuthenticated && (
         <div className="border-b border-gray-200 dark:border-gray-800 p-4">
-          <div className="flex space-x-3">
-            <img
-              src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
-              alt="Your avatar"
-              width={48}
-              height={48}
-              className="rounded-full object-cover"
-            />
+          <div className="flex space-x-4">
+            <div className="flex-shrink-0">
+              <img
+                src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face"
+                alt="Your avatar"
+                width={56}
+                height={56}
+                className="w-14 h-14 rounded-full object-cover"
+              />
+            </div>
             <div className="flex-1">
               <textarea
                 placeholder="What's happening?"
@@ -326,12 +218,17 @@ export default function Home() {
             </div>
           </div>
         </div>
+        )}
 
         {/* Posts List */}
         <div className="divide-y divide-gray-200 dark:divide-gray-800">
-          {dummyPosts.map((post) => (
-            <PostCard key={post.id} post={post} />
-          ))}
+          {loading ? (
+            <div className="p-8 text-center text-gray-500">Loading posts...</div>
+          ) : posts.length === 0 ? (
+            <div className="p-8 text-center text-gray-500">No posts found.</div>
+          ) : (
+            posts.map((post) => <PostCard key={post.id} post={post} />)
+          )}
         </div>
       </main>
     </div>
